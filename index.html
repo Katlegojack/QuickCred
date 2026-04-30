@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickCred | SPU Student App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green: #8BC34A;        /* light green */
+      --green-mid: #9CCC65;
+      --green-light: #E7F5DC;
+      --green-glow: rgba(139,195,74,0.18);
+      --blue: #2B5797;         /* Microsoft Word kind blue */
+      --blue-light: #4A86E8;
+      --blue-glow: rgba(43,87,151,0.12);
+      --dark: #1E2A3A;         /* kept for contrast, but mostly white/light */
+      --dark2: #F8FAFE;
+      --dark3: #F0F4F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1F2A40;
+      --muted: #5A6C82;
+      --orange: #f97316;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #F4F8FB;
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ─── CUSTOM SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #E2E8F0; }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+    /* ─── NOISE OVERLAY (removed for clean look, keep subtle) ─── */
+    body::before { display: none; }
+
+    /* ─── AMBIENT GLOW adjusted to light green/blue ─── */
+    .ambient {
+      position: fixed; border-radius: 50%;
+      filter: blur(120px); pointer-events: none; z-index: 0;
+    }
+    .ambient-1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(139,195,74,0.12) 0%, transparent 70%); top: -200px; left: -200px; }
+    .ambient-2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(43,87,151,0.08) 0%, transparent 70%); bottom: 100px; right: -150px; }
+
+    /* ─── NAVBAR (light) ─── */
+    .navbar {
+      position: sticky; top: 0; z-index: 500;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 70px;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 0.75rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.5rem; letter-spacing: -0.5px;
+      color: var(--dark);
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.1rem; color: white;
+      box-shadow: 0 0 12px rgba(43,87,151,0.2);
+    }
+
+    .nav-links {
+      display: flex; gap: 0.25rem; list-style: none;
+    }
+    .nav-links li {
+      padding: 0.5rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.88rem; font-weight: 500;
+      color: var(--muted); cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.01em;
+    }
+    .nav-links li:hover { color: var(--blue); background: #EFF3F8; }
+    .nav-links li.active-tab { color: white; background: var(--blue); }
+
+    .nav-cta {
+      background: var(--blue);
+      color: white; border: none;
+      padding: 0.55rem 1.4rem;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .nav-cta:hover { background: var(--blue-light); box-shadow: 0 0 12px rgba(43,87,151,0.3); }
+
+    /* ─── PAGES ─── */
+    .page { display: none; }
+    .active-page { display: block; animation: fadeIn 0.5s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 3rem; position: relative; z-index: 1; }
+
+    /* ─── SECTION LABEL ─── */
+    .label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(139,195,74,0.12);
+      border: 1px solid rgba(139,195,74,0.3);
+      color: #3C7A3A;
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.3rem 0.9rem; border-radius: 40px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━ HOME ━━━━━━━━━━━━━━━━━ */
+    .hero {
+      min-height: calc(100vh - 70px);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      padding: 5rem 3rem 4rem;
+      max-width: 1280px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(43,87,151,0.06); border: 1px solid rgba(43,87,151,0.2);
+      padding: 0.35rem 1rem; border-radius: 40px;
+      font-size: 0.75rem; font-weight: 600; color: var(--blue);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow span { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.5; transform:scale(0.8); } }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 5vw, 5.2rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -0.03em; color: var(--dark);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem; color: var(--muted);
+      line-height: 1.7; max-width: 480px; margin-bottom: 2.5rem;
+    }
+
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--blue);
+      border: none; padding: 0.85rem 2rem;
+      border-radius: 10px; font-family: 'Outfit',sans-serif;
+      font-weight: 600; font-size: 0.95rem; color: white;
+      cursor: pointer; transition: all 0.25s;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(43,87,151,0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(43,87,151,0.3); background: var(--blue-light); }
+
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--border);
+      padding: 0.85rem 2rem; border-radius: 10px;
+      font-family: 'Outfit',sans-serif; font-weight: 500;
+      font-size: 0.95rem; color: var(--muted); cursor: pointer;
+      transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); background: #F0F4FA; }
+
+    /* Hero phone mockup */
+    .hero-visual {
+      position: relative; display: flex; justify-content: center; align-items: center;
+    }
+    .phone-frame {
+      width: 280px; height: 560px;
+      background: linear-gradient(160deg, #EFF3F8, #FFFFFF);
+      border-radius: 40px; border: 1px solid var(--border);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.02);
+      overflow: hidden; position: relative;
+    }
+    .phone-screen {
+      width: 100%; height: 100%;
+      background: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&q=80') center/cover;
+      position: relative;
+    }
+    .phone-screen::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.3) 100%);
+    }
+    .phone-ui {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+      padding: 1.5rem 1.2rem; color: white;
+      background: linear-gradient(0deg, rgba(0,0,0,0.6), transparent);
+    }
+    .phone-tag {
+      background: var(--green); color: #1F2A40;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 0.2rem 0.6rem; border-radius: 20px;
+      display: inline-block; margin-bottom: 0.5rem;
+    }
+    .phone-ui h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .phone-ui p { font-size: 0.75rem; color: rgba(255,255,255,0.85); }
+    .phone-notch {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 22px; background: #111; border-radius: 20px; z-index: 3;
+    }
+
+    /* floating badges */
+    .float-badge {
+      position: absolute; background: white;
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 0.7rem 1rem; backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.8rem; font-weight: 500; color: var(--dark);
+      animation: float 4s ease-in-out infinite;
+    }
+    .float-badge:nth-child(2) { animation-delay: -2s; }
+    .float-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .fb-1 { top: 60px; right: -30px; }
+    .fb-2 { bottom: 80px; left: -40px; }
+    @keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+
+    /* stats bar */
+    .stats-bar {
+      background: white;
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 2rem 3rem;
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 2rem; text-align: center;
+      margin: 0 3rem 5rem;
+      max-width: 1280px; margin-left: auto; margin-right: auto;
+      position: relative; z-index: 1;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.8rem; font-weight: 800; color: var(--blue);
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+
+    /* features strip */
+    .features-strip {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem; padding: 0 3rem 6rem;
+      max-width: 1280px; margin: 0 auto; position: relative; z-index: 1;
+    }
+    .feat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 1.8rem;
+      transition: all 0.3s; cursor: default;
+      position: relative; overflow: hidden;
+    }
+    .feat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 0% 0%, rgba(139,195,74,0.06) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feat-card:hover { border-color: rgba(43,87,151,0.3); transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.03); }
+    .feat-card:hover::before { opacity: 1; }
+    .feat-icon {
+      width: 52px; height: 52px;
+      background: rgba(139,195,74,0.1);
+      border: 1px solid rgba(139,195,74,0.3);
+      border-radius: 14px;
+      display: grid; place-items: center;
+      font-size: 1.3rem; color: var(--green);
+      margin-bottom: 1.2rem;
+    }
+    .feat-card h3 { font-size: 1.05rem; font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; }
+    .feat-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ━━━━━━━━━━━━━━━━━ ABOUT ━━━━━━━━━━━━━━━━━ */
+    .about-layout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+      padding: 5rem 3rem; max-width: 1280px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .about-img-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; position: relative;
+    }
+    .about-img {
+      border-radius: 16px; overflow: hidden; aspect-ratio: 3/4;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+    }
+    .about-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s; }
+    .about-img:hover img { transform: scale(1.05); }
+    .about-img.tall { grid-row: span 2; aspect-ratio: unset; }
+    .about-badge {
+      position: absolute; bottom: -20px; right: -20px;
+      background: var(--blue); border-radius: 16px;
+      padding: 1.2rem 1.5rem; color: white;
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1.4rem; box-shadow: 0 8px 20px rgba(43,87,151,0.3);
+      text-align: center; line-height: 1.2;
+    }
+    .about-badge span { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.85; }
+
+    .about-text h2 {
+      font-family: 'Syne', sans-serif; font-size: 2.8rem;
+      font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.02em; color: var(--dark); margin-bottom: 1.5rem;
+    }
+    .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1.2rem; font-size: 0.95rem; }
+    .about-list { list-style: none; margin-bottom: 2rem; }
+    .about-list li {
+      display: flex; align-items: flex-start; gap: 0.8rem;
+      padding: 0.6rem 0; font-size: 0.9rem; color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+    .about-list li:last-child { border-bottom: none; }
+    .check { color: var(--green); font-size: 0.8rem; margin-top: 2px; }
+
+    .values-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1rem; padding: 0 3rem 6rem;
+      max-width: 1280px; margin: 0 auto; position: relative; z-index: 1;
+    }
+    .val-card {
+      background: white; border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .val-card i { font-size: 1.5rem; color: var(--green); margin-bottom: 0.8rem; display: block; }
+    .val-card h4 { color: var(--dark); font-weight: 600; margin-bottom: 0.4rem; }
+    .val-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+    /* ━━━━━━━━━━━━━━━━━ SERVICES ━━━━━━━━━━━━━━━━━ */
+    .services-header {
+      padding: 5rem 3rem 3rem; max-width: 1280px;
+      margin: 0 auto; position: relative; z-index: 1;
+    }
+    .services-header h2 {
+      font-family: 'Syne', sans-serif; font-size: 3rem;
+      font-weight: 800; color: var(--dark); letter-spacing: -0.03em; margin-bottom: 0.8rem;
+    }
+    .services-header p { color: var(--muted); font-size: 1.05rem; }
+
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem; padding: 0 3rem 3rem;
+      max-width: 1280px; margin: 0 auto; position: relative; z-index: 1;
+    }
+    .svc-card {
+      background: white; border: 1px solid var(--border);
+      border-radius: 24px; overflow: hidden;
+      transition: all 0.3s; cursor: default;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+    .svc-card:hover { border-color: rgba(43,87,151,0.3); transform: translateY(-6px); box-shadow: 0 20px 35px rgba(0,0,0,0.05); }
+    .svc-img {
+      height: 200px; overflow: hidden; position: relative;
+    }
+    .svc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; display: block; }
+    .svc-card:hover .svc-img img { transform: scale(1.08); }
+    .svc-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.1));
+    }
+    .svc-body { padding: 1.5rem; }
+    .svc-tag {
+      background: rgba(139,195,74,0.12); border: 1px solid rgba(139,195,74,0.3);
+      color: #3C7A3A; font-size: 0.7rem;
+      font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.25rem 0.7rem; border-radius: 30px;
+      display: inline-block; margin-bottom: 0.8rem;
+    }
+    .svc-body h3 { font-size: 1.15rem; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem; }
+    .svc-body p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    .services-banner {
+      margin: 0 3rem 6rem; max-width: 1280px;
+      border: 1px solid rgba(43,87,151,0.2);
+      background: linear-gradient(135deg, rgba(139,195,74,0.04), rgba(43,87,151,0.04));
+      border-radius: 20px; padding: 1.5rem 2rem;
+      display: flex; align-items: center; gap: 1rem;
+      font-size: 0.9rem; color: var(--text);
+      position: relative; z-index: 1;
+    }
+    .services-banner i { font-size: 1.2rem; color: var(--green); }
+
+    /* ━━━━━━━━━━━━━━━━━ GALLERY ━━━━━━━━━━━━━━━━━ */
+    .gallery-header {
+      padding: 5rem 3rem 3rem; max-width: 1280px;
+      margin: 0 auto; position: relative; z-index: 1;
+    }
+    .gallery-header h2 {
+      font-family: 'Syne', sans-serif; font-size: 3rem;
+      font-weight: 800; color: var(--dark); letter-spacing: -0.03em; margin-bottom: 0.8rem;
+    }
+    .gallery-header p { color: var(--muted); font-size: 1.05rem; }
+
+    .gallery-masonry {
+      column-count: 3; column-gap: 1.5rem;
+      padding: 0 3rem 6rem; max-width: 1280px;
+      margin: 0 auto; position: relative; z-index: 1;
+    }
+    .gallery-item {
+      break-inside: avoid; margin-bottom: 1.5rem;
+      border-radius: 20px; overflow: hidden;
+      position: relative; cursor: pointer;
+      border: 1px solid var(--border);
+      background: white;
+    }
+    .gallery-item img {
+      width: 100%; display: block;
+      transition: transform 0.5s; aspect-ratio: auto;
+    }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6));
+      opacity: 0; transition: opacity 0.3s;
+      display: flex; align-items: flex-end;
+      padding: 1.2rem;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-caption {
+      color: white; font-weight: 600; font-size: 0.9rem;
+    }
+    .gallery-caption span { display: block; font-size: 0.75rem; font-weight: 400; color: rgba(255,255,255,0.8); margin-top: 2px; }
+
+    /* ━━━━━━━━━━━━━━━━━ CONTACT ━━━━━━━━━━━━━━━━━ */
+    .contact-layout {
+      display: grid; grid-template-columns: 1fr 1.4fr;
+      gap: 3rem; padding: 5rem 3rem 6rem;
+      max-width: 1280px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .contact-left h2 {
+      font-family: 'Syne', sans-serif; font-size: 2.8rem;
+      font-weight: 800; color: var(--dark); letter-spacing: -0.02em;
+      line-height: 1.1; margin-bottom: 1rem;
+    }
+    .contact-left p { color: var(--muted); line-height: 1.7; margin-bottom: 2rem; font-size: 0.95rem; }
+
+    .contact-info-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.2rem; margin-bottom: 0.75rem;
+      background: white; border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .ci-icon {
+      width: 40px; height: 40px;
+      background: rgba(139,195,74,0.08); border: 1px solid rgba(139,195,74,0.2);
+      border-radius: 10px; display: grid; place-items: center;
+      color: var(--green); font-size: 0.9rem; flex-shrink: 0;
+    }
+    .ci-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .ci-value { font-size: 0.88rem; color: var(--dark); font-weight: 500; margin-top: 1px; }
+
+    .contact-form {
+      background: white; border: 1px solid var(--border);
+      border-radius: 24px; padding: 2.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+    }
+    .contact-form h3 {
+      font-family: 'Syne', sans-serif; font-size: 1.4rem;
+      font-weight: 700; color: var(--dark); margin-bottom: 0.4rem;
+    }
+    .contact-form .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 500; letter-spacing: 0.02em; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; background: #F9FBFD;
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.9rem 1.1rem; color: var(--dark);
+      font-family: 'Outfit', sans-serif; font-size: 0.88rem;
+      transition: all 0.2s; outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(43,87,151,0.08);
+      background: white;
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: #BCC9D6; }
+    .form-group select option { background: white; }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .form-submit {
+      width: 100%; padding: 1rem;
+      background: var(--blue); border: none;
+      border-radius: 12px; color: white;
+      font-family: 'Outfit', sans-serif; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; transition: all 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(43,87,151,0.2);
+    }
+    .form-submit:hover { background: var(--blue-light); transform: translateY(-2px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: white; border-top: 1px solid var(--border);
+      padding: 2rem 3rem; position: relative; z-index: 1;
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-brand {
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .footer-brand .lm {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      border-radius: 10px; display: grid; place-items: center;
+      font-size: 0.8rem; color: white;
+    }
+    .footer-brand span { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--dark); }
+    .footer-copy { color: var(--muted); font-size: 0.8rem; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: var(--muted); font-size: 0.8rem; text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--blue); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 3rem 1.5rem; text-align: center; }
+      .hero-visual { display: none; }
+      .hero-actions { justify-content: center; }
+      .stats-bar { grid-template-columns: 1fr; margin: 0 1.5rem 3rem; }
+      .features-strip, .services-grid, .values-grid { grid-template-columns: 1fr; padding: 0 1.5rem 4rem; }
+      .about-layout { grid-template-columns: 1fr; padding: 3rem 1.5rem; }
+      .about-img-grid { display: none; }
+      .gallery-masonry { column-count: 2; padding: 0 1.5rem 4rem; }
+      .contact-layout { grid-template-columns: 1fr; padding: 3rem 1.5rem 4rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .navbar { padding: 0 1.5rem; }
+      .services-header, .gallery-header { padding: 3rem 1.5rem 2rem; }
+      .services-banner { margin: 0 1.5rem 4rem; }
+      footer { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+
+<nav class="navbar">
+  <a class="logo" href="#">
+    <div class="logo-mark"><i class="fas fa-bolt"></i></div>
+    QuickCred
+  </a>
+  <ul class="nav-links" id="navMenu">
+    <li data-page="home" class="active-tab">Home</li>
+    <li data-page="about">About</li>
+    <li data-page="services">Services</li>
+    <li data-page="gallery">Gallery</li>
+    <li data-page="contact">Contact</li>
+  </ul>
+  <button class="nav-cta" onclick="switchPage('contact')">Join Waitlist</button>
+</nav>
+
+<!-- HOME -->
+<div id="home-page" class="page active-page">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><span></span>SPU's First Official Student App</div>
+      <h1>Student Life<br><span class="accent">Supercharged.</span></h1>
+      <p class="hero-desc">Exclusive deals, 24/7 tutoring, past papers, study buddies — everything an SPU student needs, in one powerful app.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="switchPage('services')"><i class="fas fa-rocket"></i> Explore Features</button>
+        <button class="btn-ghost" onclick="switchPage('contact')"><i class="fas fa-bell"></i> Get Early Access</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen"></div>
+        <div class="phone-ui">
+          <div class="phone-tag">LIVE NOW</div>
+          <h4>Campus Study Session</h4>
+          <p>12 students joined · Library B3</p>
+        </div>
+      </div>
+      <div class="float-badge fb-1">
+        <div class="dot"></div>
+        <span>1,200+ SPU students</span>
+      </div>
+      <div class="float-badge fb-2">
+        <i class="fas fa-star" style="color:#f59e0b;font-size:0.85rem;"></i>
+        <span>4.9 rating · App Store</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div><div class="stat-num">1,200+</div><div class="stat-label">Active SPU students</div></div>
+    <div><div class="stat-num">6</div><div class="stat-label">Core features</div></div>
+    <div><div class="stat-num">24/7</div><div class="stat-label">Tutor availability</div></div>
+  </div>
+
+  <div class="features-strip">
+    <div class="feat-card"><div class="feat-icon"><i class="fas fa-chalkboard-user"></i></div><h3>24/7 Tutor Chat</h3><p>Stuck at 2am before an exam? Connect with qualified tutors instantly, anytime, day or night.</p></div>
+    <div class="feat-card"><div class="feat-icon"><i class="fas fa-utensils"></i></div><h3>Meal Savings</h3><p>Exclusive food deals near campus. Eat better, spend less — pooling orders with your crew.</p></div>
+    <div class="feat-card"><div class="feat-icon"><i class="fas fa-users"></i></div><h3>Clubs & Events</h3><p>Find your tribe. Join student clubs, RSVP to campus events, and never miss a moment.</p></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about-page" class="page">
+  <div class="about-layout">
+    <div class="about-img-grid">
+      <div class="about-img tall"><img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=600&q=80" alt="Students studying"></div>
+      <div class="about-img"><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=600&q=80" alt="Campus life"></div>
+      <div class="about-img"><img src="https://images.unsplash.com/photo-1519452635265-7b1fbfd1e4e0?w=600&q=80" alt="Students connecting"></div>
+      <div class="about-badge">100%<br><span>SPU-built</span></div>
+    </div>
+    <div class="about-text">
+      <div class="label"><i class="fas fa-info-circle"></i> Our Story</div>
+      <h2>Built by students,<br>for students.</h2>
+      <p>QuickCred is SPU's first student-built app — created right here in Kimberley to solve the real problems we face every day on campus. No more endless queues. No more missing out on deals. No more studying alone.</p>
+      <p>We're not just an app — we're a movement to make every SPU student's life easier, smarter, and more connected.</p>
+      <ul class="about-list">
+        <li><i class="fas fa-check check"></i>Instant discounts on food, transport & campus essentials</li>
+        <li><i class="fas fa-check check"></i>Connect with study buddies, join clubs & discover events</li>
+        <li><i class="fas fa-check check"></i>Access past exam papers tailored to your SPU modules</li>
+        <li><i class="fas fa-check check"></i>Get academic help from qualified tutors 24/7</li>
+      </ul>
+      <button class="btn-primary" onclick="switchPage('services')"><i class="fas fa-arrow-right"></i> Explore All Features</button>
+    </div>
+  </div>
+  <div class="values-grid">
+    <div class="val-card"><i class="fas fa-lightbulb"></i><h4>Innovation</h4><p>We constantly explore smarter ways to enhance the SPU learning and campus experience.</p></div>
+    <div class="val-card"><i class="fas fa-universal-access"></i><h4>Accessibility</h4><p>Quality education support should be available to every single student, regardless of background.</p></div>
+    <div class="val-card"><i class="fas fa-handshake"></i><h4>Community First</h4><p>Building stronger SPU connections that go beyond the classroom and last a lifetime.</p></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div id="services-page" class="page">
+  <div class="services-header">
+    <div class="label"><i class="fas fa-th-large"></i> What We Offer</div>
+    <h2>Everything you need<br>to thrive at SPU.</h2>
+    <p>Six powerful tools designed specifically for Sol Plaatje University students.</p>
+  </div>
+  <div class="services-grid">
+    <div class="svc-card"><div class="svc-img"><img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800&q=80" alt="Students bonding"><div class="svc-img-overlay"></div></div><div class="svc-body"><div class="svc-tag">Social</div><h3>Bond Beyond Classes</h3><p>Connect with classmates, form study groups, share resources, and build relationships that last beyond graduation.</p></div></div>
+    <div class="svc-card"><div class="svc-img"><img src="https://images.unsplash.com/photo-1506784365847-bbad939e9335?w=800&q=80" alt="Planning"><div class="svc-img-overlay"></div></div><div class="svc-body"><div class="svc-tag">Productivity</div><h3>Smart Exam Planner</h3><p>Never miss a deadline again. Smart scheduling, module-specific reminders, and deadline tracking built for SPU.</p></div></div>
+    <div class="svc-card"><div class="svc-img"><img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&q=80" alt="Tutoring"><div class="svc-img-overlay"></div></div><div class="svc-body"><div class="svc-tag">Academic</div><h3>24/7 Tutor Chat</h3><p>Connect with qualified tutors anytime, anywhere. Get instant, personalised academic support for your specific modules.</p></div></div>
+    <div class="svc-card"><div class="svc-img"><img src="https://images.unsplash.com/photo-1567521464027-f127ff144326?w=800&q=80" alt="Food"><div class="svc-img-overlay"></div></div><div class="svc-body"><div class="svc-tag">Lifestyle</div><h3>Student Meal Savings</h3><p>Eat smart, pay less. Exclusive discounts at eateries near campus. Bulk ordering with your crew for even bigger savings.</p></div></div>
+    <div class="svc-card"><div class="svc-img"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80" alt="Clubs"><div class="svc-img-overlay"></div></div><div class="svc-body"><div class="svc-tag">Community</div><h3>Student Clubs Hub</h3><p>From hobbyists to future leaders — find clubs, join events, meet your people and turn campus life into your playground.</p></div></div>
+    <div class="svc-card"><div class="svc-img"><img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&q=80" alt="Past papers"><div class="svc-img-overlay"></div></div><div class="svc-body"><div class="svc-tag">Academic</div><h3>Past Papers Hub</h3><p>Access SPU module-specific past exams, revision guides, and study materials — all completely free.</p></div></div>
+  </div>
+  <div class="services-banner wrap"><i class="fas fa-star-of-life"></i><strong>SPU exclusive:</strong>&nbsp; All services are tailored specifically to Sol Plaatje University's curriculum and campus life.</div>
+</div>
+
+<!-- GALLERY with replaced image links -->
+<div id="gallery-page" class="page">
+  <div class="gallery-header">
+    <div class="label"><i class="fas fa-images"></i> Gallery</div>
+    <h2>Life at SPU,<br>through our lens.</h2>
+    <p>Real moments, real students, real community — this is QuickCred in action.</p>
+  </div>
+  <div class="gallery-masonry">
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=700&q=80" alt="Study group"><div class="gallery-overlay"><div class="gallery-caption">Late-night focus<span>SPU Library</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1562774053-701939374585?w=700&q=80" alt="Campus event"><div class="gallery-overlay"><div class="gallery-caption">Campus Fest<span>Main Lawn</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=700&q=80" alt="Students working"><div class="gallery-overlay"><div class="gallery-caption">Group project<span>Innovation Hub</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1532649538693-f3a2ec1bf8bd?w=700&q=80" alt="Lecture hall"><div class="gallery-overlay"><div class="gallery-caption">Lecture moments<span>Hall A</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=700&q=80" alt="Student on campus"><div class="gallery-overlay"><div class="gallery-caption">Campus vibes<span>SPU Courtyard</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=700&q=80" alt="Study session"><div class="gallery-overlay"><div class="gallery-caption">Study session<span>24/7 Library</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=700&q=80" alt="Graduation"><div class="gallery-overlay"><div class="gallery-caption">Graduation day<span>Class of 2024</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=700&q=80" alt="Students chatting"><div class="gallery-overlay"><div class="gallery-caption">Between classes<span>Student Commons</span></div></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=80" alt="Diverse students"><div class="gallery-overlay"><div class="gallery-caption">Our community<span>QuickCred Family</span></div></div></div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div id="contact-page" class="page">
+  <div class="contact-layout">
+    <div class="contact-left">
+      <div class="label"><i class="fas fa-envelope"></i> Contact Us</div>
+      <h2>Let's build<br>this together.</h2>
+      <p>Whether you're a student wanting early access, a business wanting to partner, or a lecturer wanting to collaborate — we'd love to hear from you.</p>
+      <div class="contact-info-item"><div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div><div><div class="ci-label">Address</div><div class="ci-value">Sol Plaatje University, Kimberley, NC, 8301</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon"><i class="fas fa-phone"></i></div><div><div class="ci-label">Phone</div><div class="ci-value">+27 87 345 6789</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon"><i class="fas fa-envelope"></i></div><div><div class="ci-label">Email</div><div class="ci-value">hello@quickcred.co.za</div></div></div>
+      <div class="contact-info-item"><div class="ci-icon"><i class="fab fa-instagram"></i></div><div><div class="ci-label">Instagram</div><div class="ci-value">@QuickCred_SPU</div></div></div>
+    </div>
+    <div class="contact-form">
+      <h3>Send us a message</h3>
+      <div class="sub">We reply within 24 hours — SPU support team.</div>
+      <form id="contactForm">
+        <div class="form-row"><div class="form-group"><label>First name</label><input type="text" placeholder="Katlego" required></div><div class="form-group"><label>Last name</label><input type="text" placeholder="Mokoena" required></div></div>
+        <div class="form-group"><label>SPU email address</label><input type="email" placeholder="you@spu.ac.za" required></div>
+        <div class="form-group"><label>Reason for contact</label><select><option>Select an option...</option><option>Early Access / Waitlist</option><option>Business Partnership</option><option>Academic Collaboration</option><option>Technical Support</option><option>General Enquiry</option></select></div>
+        <div class="form-group"><label>Your message</label><textarea placeholder="Tell us what you're thinking..."></textarea></div>
+        <button type="submit" class="form-submit"><i class="fas fa-paper-plane"></i> Send Message</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div class="lm"><i class="fas fa-bolt"></i></div><span>QuickCred</span></div>
+    <div class="footer-copy">© 2025 QuickCred. Built by SPU students, for SPU students. 🇿🇦</div>
+    <div class="footer-links"><a href="#">Privacy</a><a href="#">Terms</a><a href="#" onclick="switchPage('contact');return false;">Contact</a></div>
+  </div>
+</footer>
+
+<script>
+  function switchPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+    document.querySelectorAll('#navMenu li').forEach(l => l.classList.remove('active-tab'));
+    const pg = document.getElementById(`${id}-page`);
+    if (pg) pg.classList.add('active-page');
+    const tab = document.querySelector(`#navMenu li[data-page="${id}"]`);
+    if (tab) tab.classList.add('active-tab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('#navMenu li').forEach(li => { li.addEventListener('click', () => switchPage(li.dataset.page)); });
+  document.getElementById('contactForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.innerHTML = '<i class="fas fa-check"></i> Message sent! We\'ll be in touch.';
+    btn.style.background = '#059669';
+    btn.disabled = true;
+    setTimeout(() => { btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message'; btn.style.background = ''; btn.disabled = false; e.target.reset(); }, 4000);
+  });
+  window.switchPage = switchPage;
+</script>
+</body>
+</html>
